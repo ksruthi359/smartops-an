@@ -4,7 +4,7 @@ import { Observable, map, switchMap, tap , throwError  } from 'rxjs';
 
 
 export interface UserInformation {
-  'User Id': number;
+  'User Id': number; 
   Username: string;
   Role: string;
   'Is SuperUser'?: boolean;

@@ -3,10 +3,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 
-import {
-  InboxNotification,
-  NotificationService,
-} from '../../services/notification';
+import {NotificationService,type InboxNotification,} from '../../services/notification';
 
 type ReadFilter = 'all' | 'unread' | 'read';
 
@@ -20,13 +17,16 @@ type ReadFilter = 'all' | 'unread' | 'read';
 export class Notifications implements OnInit {
   notifications: InboxNotification[] = [];
   readFilter: ReadFilter = 'all';
+  channelFilter = '';
   loading = false;
   markingRead = false;
   error = '';
+ 
 
   constructor(
     private readonly notificationService: NotificationService,
     private readonly cdr: ChangeDetectorRef,
+    
   ) {}
 
   ngOnInit(): void {
@@ -37,13 +37,23 @@ export class Notifications implements OnInit {
     return this.notifications.filter(item => !item.is_read).length;
   }
 
-  get filteredNotifications(): InboxNotification[] {
-    if (this.readFilter === 'all') {
-      return this.notifications;
-    }
+    get channels(): string[] {
+    return [...new Set(
+      this.notifications.map(item => item.channel).filter(Boolean)
+    )].sort();
+  }
 
-    const shouldBeRead = this.readFilter === 'read';
-    return this.notifications.filter(item => item.is_read === shouldBeRead);
+  get filteredNotifications(): InboxNotification[] {
+    return this.notifications.filter(item => {
+      const matchesChannel =
+        !this.channelFilter || item.channel === this.channelFilter;
+
+      const matchesReadStatus =
+        this.readFilter === 'all' ||
+        item.is_read === (this.readFilter === 'read');
+
+      return matchesChannel && matchesReadStatus;
+    });
   }
 
   loadNotifications(): void {

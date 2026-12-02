@@ -2,9 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-
-// Organization Interface
-
 export interface Organization {
   id: number;
   name: string;
@@ -16,10 +13,7 @@ export interface Organization {
   ticket_count: number;
  
 }
-
-
 // User Interface
-
 export interface OrganizationUser {
   id: number;
   username: string;
@@ -33,10 +27,7 @@ export interface OrganizationUser {
   updated_at: string;
   organization_id: number | null;
 }
-
-
 // Ticket Interface
-
 export interface OrganizationTicket {
   id: number;
   ticket_id: string;
@@ -47,24 +38,18 @@ export interface OrganizationTicket {
   priority: string;
   status: string;
   assigned_to: number | null;
-  team: unknown;
+  team: string | null;
   organization_id: number;
   created_by_id: number | null;
 }
-
-
 // Organization Ticket Summary Interface
-
 export interface OrganizationTicketSummary {
   'Organization ID': number;
   'Organization Name': string;
   'Total Tickets': number;
   'Status Breakdown': Record<string, number>;
 }
-
-
 // Superuser Tickets API Response
-
 export interface SuperuserTicketsResponse {
   Message: string;
 
@@ -77,17 +62,31 @@ export interface SuperuserTicketsResponse {
 
   Data: OrganizationTicket[];
 }
-
-
 // Paginated Users Response
-
 export interface PaginatedUsersResponse {
   count: number;
   next: string | null;
   previous: string | null;
   results: OrganizationUser[];
 }
+// Team Member Interface
+export interface TeamMember {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: string;
+}
 
+// Organization Team Interface
+export interface OrganizationTeam {
+  id: number;
+  team_name: string;
+  description: string;
+  team_members: number[];
+  team_member_details: TeamMember[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -158,11 +157,22 @@ export class OrganizationService {
     );
 
   }
+  // Get Teams By Organization
+getOrganizationTeams(
+  organizationId: number
+): Observable<OrganizationTeam[]> {
 
+  return this.http.get<OrganizationTeam[]>(
+    `${this.baseUrl}/super_admin_dashboard/organizations/${organizationId}/teams/`,
+    {
+      headers: this.getHeaders()
+    }
+  );
 
-  // Update Organization Name
+}
 
-  updateOrganization(
+// Update Organization Name
+updateOrganization(
     id: number,
     data: { name: string }
   ): Observable<any> {
@@ -176,9 +186,7 @@ export class OrganizationService {
     );
 
   }
-
-
-  // Delete Organization
+// Delete Organization
 
   deleteOrganization(id: number): Observable<void> {
 

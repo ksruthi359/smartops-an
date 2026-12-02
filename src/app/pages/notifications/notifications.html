@@ -17,23 +17,30 @@
         ✓✓ Mark All Read
       </button>
 
-      <button
-        type="button"
-        class="refresh-button"
-        (click)="loadNotifications()"
-        [disabled]="loading || markingRead">
-        {{ loading ? 'Loading…' : '↻ Refresh' }}
-      </button>
+  <button
+  type="button"
+  class="refresh-button"
+  (click)="loadNotifications()"
+  [disabled]="loading || markingRead">
+  {{ loading ? 'Loading…' : '↻ Refresh' }}
+</button>
     </div>
   </header>
 
-  <section class="filters">
-    <select [(ngModel)]="readFilter" aria-label="Filter by read status">
-      <option value="all">All</option>
-      <option value="unread">Unread</option>
-      <option value="read">Read</option>
-    </select>
-  </section>
+ <section class="filters">
+  <select [(ngModel)]="channelFilter" aria-label="Filter by channel">
+    <option value="">All Channels</option>
+    <option *ngFor="let channel of channels" [value]="channel">
+      {{ channel }}
+    </option>
+  </select>
+
+  <select [(ngModel)]="readFilter" aria-label="Filter by read status">
+    <option value="all">All</option>
+    <option value="unread">Unread</option>
+    <option value="read">Read</option>
+  </select>
+</section>
 
   <div *ngIf="loading" class="info-message" role="status">
     Loading notifications…

@@ -238,3 +238,49 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+    .upload-area {
+      padding: 18px;
+      margin: 15px 0;
+      border: 1px dashed #0d9488;
+      border-radius: 10px;
+      background: #f0fdfa;
+    }
+
+    .upload-area label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .upload-area input {
+      display: block;
+      margin: 10px 0;
+    }
+
+    .upload-area button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 7px;
+      background: #137c73;
+      color: white;
+      cursor: pointer;
+    }
+
+    .upload-area button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .file-item a {
+      color: #0f766e;
+      font-weight: 600;
+    }

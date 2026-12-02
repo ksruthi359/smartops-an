@@ -470,70 +470,173 @@
       </div>
 
 
-      <!-- TEAM WORKLOAD TAB -->
+<!-- TEAM WORKLOAD TAB -->
 
-      <div
-        class="section-card"
-        *ngIf="activeTab === 'workload'"
-      >
+<div
+  class="section-card team-workload-section"
+  *ngIf="activeTab === 'workload'"
+>
+  <div class="section-header">
+    <div>
+      <h2>Team Workload Overview</h2>
+      <p>Team-wise members and ticket distribution</p>
+    </div>
 
-        <h2>Team Member Workload</h2>
+    <span class="role-badge">
+      {{ page.teams.length }} Teams
+    </span>
+  </div>
 
-        <div class="table-wrapper">
+  <!-- Team Cards -->
 
-          <table>
+  <div class="team-list">
 
-            <thead>
-              <tr>
-                <th>Team Member</th>
-                <th>Assigned Tickets</th>
-                <th>Pending</th>
-                <th>Resolved / Closed</th>
-                <th>Action</th>
-              </tr>
-            </thead>
+    <details
+      class="team-card"
+      *ngFor="let team of page.teams"
+    >
 
-            <tbody>
+      <!-- Team Header -->
 
-              <tr *ngFor="let user of getTeamMembers(page.users)">
+      <summary class="team-card-header">
 
-                <td>{{ user.username }}</td>
+        <div class="team-heading">
+          <div class="team-icon">
+            {{ team.team_name.charAt(0).toUpperCase() }}
+          </div>
 
-                <td>{{ user.assignedTickets.length }}</td>
+          <div>
+            <h3>{{ team.team_name }}</h3>
+            <p>{{ team.description || 'No description available' }}</p>
+          </div>
+        </div>
 
-                <td class="orange">
-                  {{ user.pendingCount }}
-                </td>
+        <div class="team-summary">
 
-                <td class="green">
-                  {{ user.resolvedCount }}
-                </td>
+          <span>
+            Members:
+            <strong>{{ team.team_member_details.length }}</strong>
+          </span>
 
-                <td>
-                  <button
-                    class="view-btn"
-                    (click)="viewUser(user)"
-                  >
-                    View Tickets
-                  </button>
-                </td>
+          <span>
+            Assigned:
+            <strong>
+              {{ getTeamAssignedCount(team, page.tickets) }}
+            </strong>
+          </span>
 
-              </tr>
+          <span class="orange">
+            Pending:
+            <strong>
+              {{ getTeamPendingCount(team, page.tickets) }}
+            </strong>
+          </span>
 
-            </tbody>
+          <span class="green">
+            Resolved:
+            <strong>
+              {{ getTeamResolvedCount(team, page.tickets) }}
+            </strong>
+          </span>
 
-          </table>
+        </div>
+
+      </summary>
+
+      <!-- Expanded Team Details -->
+
+      <div class="team-card-body">
+
+        <h4>Team Members</h4>
+
+        <div
+          class="team-member-list"
+          *ngIf="team.team_member_details.length"
+        >
+
+          <div
+            class="team-member-row"
+            *ngFor="let member of team.team_member_details"
+          >
+
+            <div class="team-member-info">
+
+              <div class="user-avatar">
+                {{ member.username.charAt(0).toUpperCase() }}
+              </div>
+
+              <div>
+                <strong>{{ member.username }}</strong>
+
+                <small>
+                  {{ member.first_name }} {{ member.last_name }}
+                </small>
+
+                <small>{{ member.email }}</small>
+              </div>
+
+            </div>
+
+            <div class="member-ticket-stats">
+
+              <span>
+                Assigned:
+                <strong>
+                  {{ getMemberTeamTickets(member.id, team, page.tickets).length }}
+                </strong>
+              </span>
+
+              <span class="orange">
+                Pending:
+                <strong>
+                  {{
+                    getMemberTeamTickets(member.id, team, page.tickets)
+                    .filter(ticket =>
+                      !['Resolved', 'Closed', 'Invalid'].includes(ticket.status)
+                    ).length
+                  }}
+                </strong>
+              </span>
+
+              <span class="green">
+                Resolved:
+                <strong>
+                  {{
+                    getMemberTeamTickets(member.id, team, page.tickets)
+                    .filter(ticket =>
+                      ['Resolved', 'Closed'].includes(ticket.status)
+                    ).length
+                  }}
+                </strong>
+              </span>
+
+            </div>
+
+          </div>
 
         </div>
 
         <p
           class="empty-message"
-          *ngIf="!getTeamMembers(page.users).length"
+          *ngIf="!team.team_member_details.length"
         >
-          No team members found.
+          No team members assigned to this team.
         </p>
 
       </div>
+
+    </details>
+
+  </div>
+
+  <p
+    class="empty-message"
+    *ngIf="!page.teams.length"
+  >
+    No teams found for this organization.
+  </p>
+
+</div>
 
 
       <!-- USER DETAILS POPUP -->

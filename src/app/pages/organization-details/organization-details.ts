@@ -2,22 +2,8 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-
-import {
-  forkJoin,
-  switchMap,
-  map,
-  catchError,
-  startWith,
-  of
-} from 'rxjs';
-
-import {
-  Organization,
-  OrganizationService,
-  OrganizationUser,
-  OrganizationTicket
-} from '../../services/organization';
+import {forkJoin,switchMap,map,catchError,startWith,of} from 'rxjs';
+import {Organization,OrganizationService,OrganizationUser,OrganizationTicket,OrganizationTeam} from '../../services/organization';
 
 interface UserDetails extends OrganizationUser {
   raisedTickets: OrganizationTicket[];
@@ -30,6 +16,7 @@ interface PageData {
   organization: Organization | null;
   users: UserDetails[];
   tickets: OrganizationTicket[];
+  teams: OrganizationTeam[];
   usernames: Record<number, string>;
   ticketStatuses: Record<string, number>;
   totalUsers: number;
@@ -45,11 +32,7 @@ interface PageData {
 @Component({
   selector: 'app-organization-details',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink
-  ],
+  imports: [CommonModule,FormsModule,RouterLink],
   templateUrl: './organization-details.html',
   styleUrl: './organization-details.css'
 })
@@ -73,6 +56,7 @@ export class OrganizationDetails {
     organization: null,
     users: [],
     tickets: [],
+    teams: [],
     usernames: {},
     ticketStatuses: {},
     totalUsers: 0,
@@ -117,11 +101,13 @@ export class OrganizationDetails {
           this.organizationService.getUsers(),
 
         ticketResponse:
-          this.organizationService.getAllTickets()
+          this.organizationService.getAllTickets(),
+        teams:
+          this.organizationService.getOrganizationTeams(id)
 
       }).pipe(
 
-        map(({ organizations, users, ticketResponse }): PageData => {
+        map(({ organizations, users, ticketResponse , teams }): PageData => {
 
           // Selected organization
 
@@ -204,6 +190,7 @@ export class OrganizationDetails {
             organization,
             users: userDetails,
             tickets: organizationTickets,
+            teams: teams,
             usernames,
 
             ticketStatuses:
@@ -378,5 +365,51 @@ export class OrganizationDetails {
     this.ticketSearch = '';
 
   }
+   getTeamTickets(
+    team: OrganizationTeam,
+    tickets: OrganizationTicket[]
+  ): OrganizationTicket[] {
+    return tickets.filter(
+      ticket => ticket.team === team.team_name
+    );
+  }
+
+  getTeamAssignedCount(
+    team: OrganizationTeam,
+    tickets: OrganizationTicket[]
+  ): number {
+    return this.getTeamTickets(team, tickets).filter(
+      ticket => ticket.assigned_to !== null
+    ).length;
+  }
+
+  getTeamPendingCount(
+    team: OrganizationTeam,
+    tickets: OrganizationTicket[]
+  ): number {
+    return this.getTeamTickets(team, tickets).filter(
+      ticket => !['Resolved', 'Closed', 'Invalid'].includes(ticket.status)
+    ).length;
+  }
+
+  getTeamResolvedCount(
+    team: OrganizationTeam,
+    tickets: OrganizationTicket[]
+  ): number {
+    return this.getTeamTickets(team, tickets).filter(
+      ticket => ['Resolved', 'Closed'].includes(ticket.status)
+    ).length;
+  }
+
+  getMemberTeamTickets(
+    memberId: number,
+    team: OrganizationTeam,
+    tickets: OrganizationTicket[]
+  ): OrganizationTicket[] {
+    return this.getTeamTickets(team, tickets).filter(
+      ticket => ticket.assigned_to === memberId
+    );
+  }
 
 }
+
