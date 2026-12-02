@@ -44,11 +44,7 @@
 
         <div class="organization-meta">
 
-          <p>
-            Created:
-            {{ org.created_at | date:'dd MMM yyyy' }}
-          </p>
-
+          
           <p>
             AI Status:
             <strong>
@@ -153,7 +149,7 @@
           [class.selected]="activeTab === 'workload'"
           (click)="activeTab = 'workload'"
         >
-          Team Workload
+          Teams
         </button>
 
       </div>

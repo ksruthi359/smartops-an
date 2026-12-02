@@ -1,10 +1,8 @@
 import {Component,OnInit,ChangeDetectorRef} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
 import {Organization,OrganizationService} from '../../services/organization';
 import { RouterLink } from '@angular/router';
-
 
 @Component({
   selector: 'app-all-organizations',
@@ -26,45 +24,31 @@ export class AllOrganizations implements OnInit {
   loading = false;
   error = '';
 
-  // =========================
   // VIEW POPUP
-  // =========================
-
   selectedOrganization: Organization | null = null;
 
   showViewModal = false;
 
-
-  // =========================
   // EDIT POPUP
-  // =========================
-
   selectedEditOrganization: Organization | null = null;
 
-  showEditModal = false;
+showEditModal = false;
 
   editOrganizationName = '';
-
+  editAiEnabled = false;
   editLoading = false;
-
   editError = '';
-
 
   constructor(
     private organizationService: OrganizationService,
     private changeDetectorRef: ChangeDetectorRef
   ) {}
 
-
   ngOnInit(): void {
     this.loadOrganizations();
   }
 
-
-  // =========================
-  // LOAD ORGANIZATIONS
-  // =========================
-
+  // LOAD ORGANIZATIONS - SINGLE API CALL
   loadOrganizations(): void {
 
     this.loading = true;
@@ -72,49 +56,38 @@ export class AllOrganizations implements OnInit {
 
     this.organizationService.getOrganizations().subscribe({
 
-      next: (data) => {
-
-        console.log('Organizations received:', data);
+      next: (data: Organization[]) => {
 
         this.organizations = data;
 
         this.loading = false;
 
-        console.log(
-          'Loading:',
-          this.loading
-        );
-
-        console.log(
-          'Organizations:',
-          this.organizations
-        );
-
         this.changeDetectorRef.detectChanges();
+
       },
 
-      error: (err) => {
+      error: (err: any) => {
 
         console.error(
-          'Organization API error:',
+          'Failed to load organizations:',
           err
         );
 
-        this.error = 'Unable to load organizations.';
+        this.error =
+          err?.error?.detail ||
+          'Unable to load organizations. Please try again.';
 
         this.loading = false;
 
         this.changeDetectorRef.detectChanges();
+
       }
 
     });
+
   }
 
-
-  // =========================
   // SEARCH
-  // =========================
-
   get filteredOrganizations(): Organization[] {
 
     const search = this.searchText
@@ -131,13 +104,10 @@ export class AllOrganizations implements OnInit {
           .toLowerCase()
           .includes(search)
     );
+
   }
 
-
-  // =========================
   // VIEW ORGANIZATION
-  // =========================
-
   viewOrganization(
     organization: Organization
   ): void {
@@ -145,39 +115,30 @@ export class AllOrganizations implements OnInit {
     this.selectedOrganization = organization;
 
     this.showViewModal = true;
-  }
 
+  }
 
   closeViewModal(): void {
 
     this.showViewModal = false;
 
     this.selectedOrganization = null;
+
   }
 
-
-  // =========================
   // OPEN EDIT POPUP
-  // =========================
-
   editOrganization(
     organization: Organization
   ): void {
 
     this.selectedEditOrganization = organization;
-
     this.editOrganizationName = organization.name;
-
+    this.editAiEnabled = organization.ai_enabled;
     this.editError = '';
-
     this.showEditModal = true;
   }
 
-
-  // =========================
   // CLOSE EDIT POPUP
-  // =========================
-
   closeEditModal(): void {
 
     this.showEditModal = false;
@@ -187,13 +148,10 @@ export class AllOrganizations implements OnInit {
     this.editOrganizationName = '';
 
     this.editError = '';
+
   }
 
-
-  // =========================
   // SAVE ORGANIZATION
-  // =========================
-
   saveOrganization(): void {
 
     if (!this.selectedEditOrganization) {
@@ -202,25 +160,24 @@ export class AllOrganizations implements OnInit {
 
     const name = this.editOrganizationName.trim();
 
-    // Empty name validation
     if (!name) {
 
       this.editError = 'Organization name is required.';
 
       return;
-    }
 
+    }
 
     this.editLoading = true;
 
     this.editError = '';
 
-
     this.organizationService
       .updateOrganization(
         this.selectedEditOrganization.id,
         {
-          name: name
+          name: name,
+          ai_enabled: this.editAiEnabled
         }
       )
       .subscribe({
@@ -232,22 +189,14 @@ export class AllOrganizations implements OnInit {
             response
           );
 
-
-          // Update organization in frontend
-          this.selectedEditOrganization!.name = name;
-
-
-          // Close popup
           this.closeEditModal();
 
-
-          // Reload latest organizations from backend
+          // Reload latest organization data
           this.loadOrganizations();
 
         },
 
-
-        error: (err) => {
+        error: (err: any) => {
 
           console.error(
             'Organization update error:',
@@ -261,7 +210,6 @@ export class AllOrganizations implements OnInit {
 
         },
 
-
         complete: () => {
 
           this.editLoading = false;
@@ -269,11 +217,13 @@ export class AllOrganizations implements OnInit {
         }
 
       });
+
   }
-  // =========================
+
   // DELETE ORGANIZATION
-  // =========================
-deleteOrganization(organization: Organization): void {
+  deleteOrganization(
+    organization: Organization
+  ): void {
 
     const confirmed = window.confirm(
       `Are you sure you want to delete "${organization.name}"?`
@@ -288,13 +238,15 @@ deleteOrganization(organization: Organization): void {
       .subscribe({
 
         next: () => {
-          // Remove the organization from the displayed list
-          this.organizations = this.organizations.filter(
-            item => item.id !== organization.id
-          );
 
-          // Close the view popup if it shows this organization
-          if (this.selectedOrganization?.id === organization.id) {
+          this.organizations =
+            this.organizations.filter(
+              item => item.id !== organization.id
+            );
+
+          if (
+            this.selectedOrganization?.id === organization.id
+          ) {
             this.closeViewModal();
           }
 
@@ -302,18 +254,26 @@ deleteOrganization(organization: Organization): void {
             'Organization deleted:',
             organization.id
           );
+
         },
 
-        error: (err:any) => {
-          console.error('Organization delete error:', err);
+        error: (err: any) => {
+
+          console.error(
+            'Organization delete error:',
+            err
+          );
 
           window.alert(
             err?.error?.detail ||
             err?.error?.message ||
             'Unable to delete organization. Please check the backend API.'
           );
+
         }
 
       });
+
   }
+
 }

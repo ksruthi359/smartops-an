@@ -142,8 +142,7 @@
         <p *ngIf="organizations.length === 0" class="org-message">
           No organizations found.
         </p>
-
-        <div *ngFor="let org of organizations.slice(0, 2)" class="organization-item">
+        <div *ngFor="let org of organizations" class="organization-item">
           <div class="org-icon" aria-hidden="true">
             {{ org.name.charAt(0) | uppercase }}
           </div>
