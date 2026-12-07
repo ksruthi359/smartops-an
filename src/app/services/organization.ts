@@ -95,6 +95,38 @@ export interface OrganizationTeam {
   team_members: number[];
   team_member_details: TeamMember[];
 }
+export interface KBArticle {
+  id: number;
+  organization: number;
+  title: string;
+  slug: string;
+  content: string;
+  rendered_content: string;
+  summary: string;
+  status: 'draft' | 'published' | 'archived';
+  category: string;
+  tags: string[];
+  created_by: number;
+  updated_by: number;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+}
+
+export interface KBArticleVersion {
+  id: number;
+  article: number;
+  version_number: number;
+  title: string;
+  content: string;
+  summary: string;
+  category: string;
+  tags: string[];
+  status: string;
+  changed_by: number;
+  created_at: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -154,6 +186,44 @@ export class OrganizationService {
   ): Observable<OrganizationTeam[]> {
     return this.http.get<OrganizationTeam[]>(
       `${this.baseUrl}/super_admin_dashboard/organizations/${organizationId}/teams/`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // Get KB Articles By Organization
+  getKBArticles(
+    organizationId: number
+  ): Observable<KBArticle[] | { results: KBArticle[] }> {
+    return this.http.get<KBArticle[] | { results: KBArticle[] }>(
+      `${this.baseUrl}/kb/articles/?organization_id=${organizationId}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // Get Single KB Article Details
+  getKBArticle(
+    articleId: number,
+    organizationId: number
+  ): Observable<KBArticle> {
+    return this.http.get<KBArticle>(
+      `${this.baseUrl}/kb/articles/${articleId}/?organization_id=${organizationId}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
+  }
+
+  // Get KB Article Version History
+  getKBVersions(
+    articleId: number,
+    organizationId: number
+  ): Observable<KBArticleVersion[] | { results: KBArticleVersion[] }> {
+    return this.http.get<KBArticleVersion[] | { results: KBArticleVersion[] }>(
+      `${this.baseUrl}/kb/articles/${articleId}/versions/?organization_id=${organizationId}`,
       {
         headers: this.getHeaders()
       }

@@ -1,9 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject,ChangeDetectorRef  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {forkJoin,switchMap,map,catchError,startWith,of} from 'rxjs';
-import {Organization,OrganizationService,OrganizationUser,OrganizationTicket,OrganizationTeam} from '../../services/organization';
+import {Organization,OrganizationService,OrganizationUser,OrganizationTicket,OrganizationTeam,KBArticle,KBArticleVersion} from '../../services/organization';
 
 interface UserDetails extends OrganizationUser {
   raisedTickets: OrganizationTicket[];
@@ -40,9 +40,10 @@ export class OrganizationDetails {
 
   private route = inject(ActivatedRoute);
   private organizationService = inject(OrganizationService);
+  private cdr = inject(ChangeDetectorRef);
 
-  activeTab: 'overview' | 'users' | 'tickets' | 'workload' =
-    'overview';
+  activeTab: 'overview' | 'users' | 'tickets' | 'workload' | 'kb' =
+  'overview';
 
   userSearch = '';
   ticketSearch = '';
@@ -51,6 +52,21 @@ export class OrganizationDetails {
   assignmentFilter = '';
 
   selectedUser: UserDetails | null = null;
+
+  // Knowledge Base variables
+  kbArticles: KBArticle[] = [];
+  kbLoading = false;
+  kbError = '';
+
+  kbSearch = '';
+  kbStatusFilter = '';
+  kbCategoryFilter = '';
+
+  selectedKBArticle: KBArticle | null = null;
+  kbVersions: KBArticleVersion[] = [];
+  kbVersionsLoading = false;
+  kbVersionsError = '';
+  selectedKBVersion: KBArticleVersion | null = null;
 
   private emptyPage: PageData = {
     organization: null,
@@ -353,6 +369,87 @@ export class OrganizationDetails {
 
   }
 
+
+  // Load KB Articles for selected organization
+  loadKBArticles(organizationId: number): void {
+    this.kbLoading = true;
+    this.kbError = '';
+    this.kbArticles = [];
+    this.selectedKBArticle = null;
+    this.kbVersions = [];
+
+    this.organizationService.getKBArticles(organizationId).subscribe({
+      next: (response) => {
+        this.kbArticles = Array.isArray(response)
+          ? response
+          : response.results;
+
+        this.kbLoading = false;
+
+        console.log('KB Articles loaded:', this.kbArticles);
+
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('KB Articles API error:', error);
+
+        this.kbError = 'Unable to load Knowledge Base articles.';
+        this.kbLoading = false;
+
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+// Open KB Tab and Load Articles
+openKB(organizationId: number): void {
+  this.activeTab = 'kb';
+  this.loadKBArticles(organizationId);
+}
+// Get article count by status
+getKBCount(status: string): number {
+  return this.kbArticles.filter(
+    article => article.status?.toLowerCase() === status
+  ).length;
+}
+
+// Get unique article categories
+get kbCategories(): string[] {
+  return [...new Set(
+    this.kbArticles
+      .map(article => article.category)
+      .filter(category => !!category)
+  )].sort();
+}
+
+// Search and filter KB articles
+get filteredKBArticles(): KBArticle[] {
+  const search = this.kbSearch.trim().toLowerCase();
+
+  return this.kbArticles.filter(article => {
+    const matchesSearch =
+      !search ||
+      article.title.toLowerCase().includes(search) ||
+      (article.summary || '').toLowerCase().includes(search);
+
+    const matchesCategory =
+      !this.kbCategoryFilter ||
+      article.category === this.kbCategoryFilter;
+
+    const matchesStatus =
+      !this.kbStatusFilter ||
+      article.status.toLowerCase() === this.kbStatusFilter;
+
+    return matchesSearch && matchesCategory && matchesStatus;
+  });
+}
+
+// Clear KB filters
+clearKBFilters(): void {
+  this.kbSearch = '';
+  this.kbCategoryFilter = '';
+  this.kbStatusFilter = '';
+}
   // Open tickets tab with filter
 
   openTickets(assignment = '', status = ''): void {

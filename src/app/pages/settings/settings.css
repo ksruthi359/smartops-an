@@ -1086,3 +1086,34 @@
   font-size: 12px;
   border-radius: 6px;
 }
+/* REVOKE ALL SESSIONS BUTTON */
+
+.revoke-all-container {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e5e7eb;
+  box-sizing: border-box;
+}
+
+.revoke-all-container .revoke-all-btn {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  padding: 10px 18px;
+  min-height: 38px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.revoke-all-container .revoke-all-btn:hover {
+  background: #b91c1c !important;
+}

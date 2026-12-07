@@ -1,3 +1,4 @@
+
 <div class="settings-page">
   <header class="page-header">
     <h1>⚙ System Settings</h1>
@@ -35,145 +36,174 @@
   </nav>
 
   <section class="settings-card">
-    <!-- Platform tab -->
-    <div *ngIf="activeTab === 'platform'">
-      <h2>Platform Settings</h2>
-      <p class="description">General platform configuration</p>
 
-      <div class="form-grid">
-        <label>
-          Platform Name
-          <input type="text" [(ngModel)]="platformName">
-        </label>
+    <p *ngIf="loadingSettings" role="status">
+      Loading system settings...
+    </p>
 
-        <label>
-          Tagline
-          <input type="text" [(ngModel)]="tagline">
-        </label>
-      </div>
+    <p *ngIf="settingsError" class="error-message" role="alert">
+      {{ settingsError }}
+    </p>
 
-      <div class="toggle-row">
-        <div>
-          <strong>Maintenance Mode</strong>
-          <p>Only super admins can access the platform</p>
+    <button
+      *ngIf="settingsError && !loadingSettings"
+      type="button"
+      (click)="loadSystemSettings()">
+      Retry
+    </button>
+
+    <ng-container *ngIf="!loadingSettings">
+
+      <!-- Platform tab -->
+      <div *ngIf="activeTab === 'platform'">
+        <h2>Platform Settings</h2>
+        <p class="description">General platform configuration</p>
+
+        <div class="form-grid">
+          <label>
+            Platform Name
+            <input type="text" [(ngModel)]="platformName">
+          </label>
+
+          <label>
+            Tagline
+            <input type="text" [(ngModel)]="tagline">
+          </label>
         </div>
 
-        <input
-          type="checkbox"
-          aria-label="Maintenance Mode"
-          [(ngModel)]="maintenanceMode">
-      </div>
-    </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Maintenance Mode</strong>
+            <p>Only super admins can access the platform</p>
+          </div>
 
-    <!-- Feature Flags tab -->
-    <div *ngIf="activeTab === 'features'">
-      <h2>Feature Flags</h2>
-      <p class="description">Enable or disable platform features</p>
-
-      <p *ngIf="loadingFlags" role="status">Loading feature flags…</p>
-
-      <p *ngIf="flagError" role="alert">{{ flagError }}</p>
-
-      <button
-        *ngIf="flagError && !featureFlags.length && !loadingFlags"
-        type="button"
-        (click)="loadFeatureFlags()">
-        Retry
-      </button>
-
-      <div *ngFor="let flag of featureFlags" class="flag-row">
-        <div>
-          <strong>{{ flag.label }}</strong>
-          <p>{{ flag.description }}</p>
-        </div>
-
-        <div class="flag-controls">
-          <span class="flag-badge" [class.flag-on]="flag.enabled">
-            {{ flag.enabled ? 'ON' : 'OFF' }}
-          </span>
-
-          <button
-            type="button"
-            class="flag-switch"
-            role="switch"
-            [class.flag-on]="flag.enabled"
-            [attr.aria-label]="flag.label"
-            [attr.aria-checked]="flag.enabled"
-            [disabled]="!flag.editable || loadingFlags || savingFlags"
-            (click)="toggleFlag(flag)">
-          </button>
-        </div>
-      </div>
-
-      <p *ngIf="flagMessage" class="success-message" role="status">
-        {{ flagMessage }}
-      </p>
-    </div>
-
-    <!-- Security tab -->
-    <div *ngIf="activeTab === 'security'" class="security-section">
-      <h2>Security Settings</h2>
-      <p class="description">Platform-wide security configuration</p>
-
-      <div class="security-grid">
-        <label class="security-field">
-          Max Login Attempts
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="security.maxLoginAttempts">
-        </label>
-
-        <label class="security-field">
-          Session Timeout (minutes)
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="security.sessionTimeout">
-        </label>
-
-        <label class="security-field">
-          Min Password Length
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="security.minPasswordLength">
-        </label>
-      </div>
-
-      <div class="security-divider"></div>
-
-      <div class="security-toggle-row">
-        <div>
-          <strong>Enforce SSO</strong>
-          <p>Require organizations to use SSO for authentication</p>
-        </div>
-
-        <label class="security-switch">
           <input
             type="checkbox"
-            aria-label="Enforce SSO"
-            [(ngModel)]="security.enforceSSO">
-          <span class="security-slider"></span>
+            aria-label="Maintenance Mode"
+            [(ngModel)]="maintenanceMode">
+        </div>
+      </div>
+
+      <!-- Feature Flags tab -->
+      <div *ngIf="activeTab === 'features'">
+        <h2>Feature Flags</h2>
+        <p class="description">Enable or disable platform features</p>
+
+        <p *ngIf="flagError" role="alert">
+          {{ flagError }}
+        </p>
+
+        <div *ngFor="let flag of featureFlags" class="flag-row">
+          <div>
+            <strong>{{ flag.label }}</strong>
+            <p>{{ flag.description }}</p>
+          </div>
+
+          <div class="flag-controls">
+            <span class="flag-badge" [class.flag-on]="flag.enabled">
+              {{ flag.enabled ? 'ON' : 'OFF' }}
+            </span>
+
+            <button
+              type="button"
+              class="flag-switch"
+              role="switch"
+              [class.flag-on]="flag.enabled"
+              [attr.aria-label]="flag.label"
+              [attr.aria-checked]="flag.enabled"
+              [disabled]="!flag.editable || savingSettings"
+              (click)="toggleFlag(flag)">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security tab -->
+      <div *ngIf="activeTab === 'security'" class="security-section">
+        <h2>Security Settings</h2>
+        <p class="description">Platform-wide security configuration</p>
+
+        <div class="security-grid">
+          <label class="security-field">
+            Max Login Attempts
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="security.maxLoginAttempts">
+          </label>
+
+          <label class="security-field">
+            Session Timeout (minutes)
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="security.sessionTimeout">
+          </label>
+
+          <label class="security-field">
+            Min Password Length
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="security.minPasswordLength">
+          </label>
+        </div>
+
+        <div class="security-divider"></div>
+
+        <div class="security-toggle-row">
+          <div>
+            <strong>Enforce SSO</strong>
+            <p>Require organizations to use SSO for authentication</p>
+          </div>
+
+          <label class="security-switch">
+            <input
+              type="checkbox"
+              aria-label="Enforce SSO"
+              [(ngModel)]="security.enforceSSO">
+            <span class="security-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Email tab -->
+      <div *ngIf="activeTab === 'email'">
+        <h2>Email Settings</h2>
+        <p class="description">Configure outgoing email details</p>
+
+        <label class="form-field">
+          SMTP Host
+          <input
+            type="text"
+            [(ngModel)]="email.smtpHost">
+        </label>
+
+        <label class="form-field">
+          SMTP Port
+          <input
+            type="number"
+            min="1"
+            max="65535"
+            [(ngModel)]="email.smtpPort">
+        </label>
+
+        <label class="form-field">
+          Sender Name
+          <input
+            type="text"
+            [(ngModel)]="email.senderName">
+        </label>
+
+        <label class="form-field">
+          Sender Email
+          <input
+            type="email"
+            [(ngModel)]="email.senderEmail">
         </label>
       </div>
-    </div>
 
-    <!-- Email tab -->
-    <div *ngIf="activeTab === 'email'">
-      <h2>Email Settings</h2>
-      <p class="description">Configure outgoing email details</p>
-
-      <label class="form-field">
-        Sender Name
-        <input type="text" [(ngModel)]="email.senderName">
-      </label>
-
-      <label class="form-field">
-        Sender Email
-        <input type="email" [(ngModel)]="email.senderEmail">
-      </label>
-    </div>
+    </ng-container>
 
     <p *ngIf="message" class="success-message" role="status">
       {{ message }}
@@ -182,10 +212,10 @@
     <button
       type="button"
       class="save-button"
-      [disabled]="activeTab === 'features' &&
-        (loadingFlags || savingFlags || !hasFlagChanges)"
+      [disabled]="loadingSettings || savingSettings || !!settingsError"
       (click)="saveSettings()">
-      {{ activeTab === 'features' && savingFlags ? 'Saving…' : 'Save Changes' }}
+      {{ savingSettings ? 'Saving...' : 'Save Changes' }}
     </button>
+
   </section>
 </div>

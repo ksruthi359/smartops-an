@@ -151,6 +151,12 @@
         >
           Teams
         </button>
+        <button
+  [class.selected]="activeTab === 'kb'"
+  (click)="openKB(org.id)"
+>
+  KB
+</button>
 
       </div>
 
@@ -633,6 +639,126 @@
   </p>
 
 </div>
+
+
+<!-- KNOWLEDGE BASE TAB -->
+<div class="section-card kb-section" *ngIf="activeTab === 'kb'">
+
+  <div class="section-header">
+    <div>
+      <h2>Knowledge Base Articles</h2>
+      <p>Articles belonging to this organization</p>
+    </div>
+    <span class="role-badge">
+      Total Articles: {{ kbArticles.length }}
+    </span>
+  </div>
+
+  <div *ngIf="kbLoading" class="message">
+    Loading Knowledge Base articles...
+  </div>
+
+  <div *ngIf="kbError" class="error">
+    {{ kbError }}
+  </div>
+
+  <ng-container *ngIf="!kbLoading && !kbError">
+
+    <!-- Article Summary Cards -->
+    <div class="kb-stats-grid">
+      <div class="kb-stat-card">
+        <strong>{{ kbArticles.length }}</strong>
+        <span>Total Articles</span>
+      </div>
+
+      <div class="kb-stat-card published">
+        <strong>{{ getKBCount('published') }}</strong>
+        <span>Published</span>
+      </div>
+
+      <div class="kb-stat-card draft">
+        <strong>{{ getKBCount('draft') }}</strong>
+        <span>Draft</span>
+      </div>
+
+      <div class="kb-stat-card archived">
+        <strong>{{ getKBCount('archived') }}</strong>
+        <span>Archived</span>
+      </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="kb-filters">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search articles by title or summary..."
+        [(ngModel)]="kbSearch"
+      />
+
+      <select [(ngModel)]="kbCategoryFilter">
+        <option value="">All Categories</option>
+        <option *ngFor="let category of kbCategories" [value]="category">
+          {{ category }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="kbStatusFilter">
+        <option value="">All Status</option>
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+        <option value="archived">Archived</option>
+      </select>
+
+      <button class="kb-clear-btn" (click)="clearKBFilters()">
+        Clear
+      </button>
+    </div>
+
+    <!-- Articles Table -->
+    <div class="table-wrapper">
+      <table class="kb-table">
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let article of filteredKBArticles">
+            <td>
+              <strong>{{ article.title }}</strong>
+              <small>{{ article.summary || 'No summary available' }}</small>
+            </td>
+
+            <td>{{ article.category || '—' }}</td>
+
+            <td>
+              <span class="kb-status"
+                [ngClass]="article.status">
+                {{ article.status }}
+              </span>
+            </td>
+
+            <td>
+              {{ article.updated_at | date:'dd MMM yyyy' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="empty-message"
+       *ngIf="!filteredKBArticles.length">
+      No Knowledge Base articles found.
+    </p>
+
+  </ng-container>
+</div>
+
 
 
       <!-- USER DETAILS POPUP -->
