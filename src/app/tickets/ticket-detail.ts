@@ -1128,9 +1128,14 @@ export class TicketDetail implements OnInit {
       }
 
       this.ticket = {
-        ...this.ticket,
-        activity: updatedTicket.activity ?? []
-      };
+          ...this.ticket,
+          activity: updatedTicket.activity ?? [],
+          ai_results: Array.isArray(updatedTicket.ai_results)
+          ? updatedTicket.ai_results
+          : this.ticket.ai_results
+};
+
+this.cdr.markForCheck();
 
       this.cdr.markForCheck();
     });

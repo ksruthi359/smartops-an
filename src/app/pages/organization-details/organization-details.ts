@@ -507,6 +507,103 @@ clearKBFilters(): void {
       ticket => ticket.assigned_to === memberId
     );
   }
-
+  getMemberPendingCount(
+  memberId: number,
+  team: OrganizationTeam,
+  tickets: OrganizationTicket[]
+): number {
+  return this.getMemberTeamTickets(memberId, team, tickets).filter(
+    ticket => !['Resolved', 'Closed', 'Invalid'].includes(ticket.status)
+  ).length;
 }
 
+getMemberResolvedCount(
+  memberId: number,
+  team: OrganizationTeam,
+  tickets: OrganizationTicket[]
+): number {
+  return this.getMemberTeamTickets(memberId, team, tickets).filter(
+    ticket => ['Resolved', 'Closed'].includes(ticket.status)
+  ).length;
+}
+
+  // Open selected KB article and load its version history
+  openKBArticle(article: KBArticle, organizationId: number): void {
+    this.selectedKBArticle = article;
+    this.selectedKBVersion = null;
+    this.kbVersions = [];
+    this.kbVersionsLoading = true;
+    this.kbVersionsError = '';
+
+    this.organizationService.getKBArticle(
+      article.id,
+      organizationId
+    ).subscribe({
+      next: (details) => {
+        this.selectedKBArticle = details;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Article details error:', error);
+        this.kbVersionsError = 'Unable to load complete article details.';
+      }
+    });
+
+    this.organizationService.getKBVersions(
+      article.id,
+      organizationId
+    ).subscribe({
+      next: (response) => {
+        this.kbVersions = Array.isArray(response)
+          ? response
+          : response.results;
+
+        this.kbVersionsLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Article versions error:', error);
+        this.kbVersionsError = 'Unable to load article versions.';
+        this.kbVersionsLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  // View a previous version
+  viewKBVersion(version: KBArticleVersion): void {
+    this.selectedKBVersion = version;
+  }
+
+  // Return to current article content
+  viewCurrentKBArticle(): void {
+    this.selectedKBVersion = null;
+  }
+
+  // Close article details and return to article list
+  closeKBArticle(): void {
+    this.selectedKBArticle = null;
+    this.selectedKBVersion = null;
+    this.kbVersions = [];
+    this.kbVersionsError = '';
+  }
+
+  // Get displayed article title
+  get displayedKBTitle(): string {
+    return this.selectedKBVersion?.title ||
+      this.selectedKBArticle?.title || '';
+  }
+
+  // Get displayed article content
+  get displayedKBContent(): string {
+    return this.selectedKBVersion?.content ||
+      this.selectedKBArticle?.content || '';
+  }
+
+  // Get displayed summary
+  get displayedKBSummary(): string {
+    return this.selectedKBVersion?.summary ||
+      this.selectedKBArticle?.summary || '';
+  }
+
+}

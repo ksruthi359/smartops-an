@@ -1,13 +1,12 @@
+
 <div class="details-page">
 
-  <a
-    class="back-link"
-    routerLink="/super-admin/organizations"
-  >
+  <!-- BACK BUTTON -->
+  <a class="back-link" routerLink="/super-admin/organizations">
     ← Back to Organizations
   </a>
 
-  <ng-container *ngIf="page$ | async as page">
+  <div *ngIf="page$ | async as page">
 
     <div *ngIf="page.loading" class="message">
       Loading organization details...
@@ -17,10 +16,9 @@
       {{ page.error }}
     </div>
 
-    <ng-container *ngIf="page.organization as org">
+    <div *ngIf="page.organization as org">
 
-      <!-- Organization Header -->
-
+      <!-- ORGANIZATION HEADER -->
       <div class="organization-header">
 
         <div class="avatar">
@@ -28,172 +26,119 @@
         </div>
 
         <div class="organization-title">
-
           <h1>{{ org.name }}</h1>
-
           <p>{{ org.slug }}</p>
 
-          <span
-            class="badge"
-            [class.inactive]="!org.is_active"
-          >
+          <span class="badge" [class.inactive]="!org.is_active">
             {{ org.is_active ? 'Active' : 'Inactive' }}
           </span>
-
         </div>
 
         <div class="organization-meta">
-
-          
           <p>
             AI Status:
             <strong>
               {{ org.ai_enabled ? 'Enabled' : 'Disabled' }}
             </strong>
           </p>
-
         </div>
 
       </div>
 
-
-      <!-- Summary Cards -->
-
+      <!-- SUMMARY CARDS -->
       <div class="stats-grid">
 
-        <button
-          class="stat-card"
-          (click)="activeTab = 'users'"
-        >
+        <button type="button" class="stat-card"
+          (click)="activeTab = 'users'">
           <span>Total Users</span>
           <strong>{{ page.totalUsers }}</strong>
         </button>
 
-        <button
-          class="stat-card"
-          (click)="activeTab = 'users'"
-        >
+        <button type="button" class="stat-card"
+          (click)="activeTab = 'users'">
           <span>Active Users</span>
-          <strong class="green">
-            {{ page.activeUsers }}
-          </strong>
+          <strong class="green">{{ page.activeUsers }}</strong>
         </button>
 
-        <button
-          class="stat-card"
-          (click)="openTickets()"
-        >
+        <button type="button" class="stat-card"
+          (click)="openTickets()">
           <span>Total Tickets</span>
           <strong>{{ page.totalTickets }}</strong>
         </button>
 
-        <button
-          class="stat-card"
-          (click)="openTickets('assigned')"
-        >
+        <button type="button" class="stat-card"
+          (click)="openTickets('assigned')">
           <span>Assigned Tickets</span>
-          <strong class="teal">
-            {{ page.assignedTickets }}
-          </strong>
+          <strong class="teal">{{ page.assignedTickets }}</strong>
         </button>
 
-        <button
-          class="stat-card"
-          (click)="openTickets('unassigned')"
-        >
+        <button type="button" class="stat-card"
+          (click)="openTickets('unassigned')">
           <span>Unassigned Tickets</span>
-          <strong class="orange">
-            {{ page.unassignedTickets }}
-          </strong>
+          <strong class="orange">{{ page.unassignedTickets }}</strong>
         </button>
 
-        <button
-          class="stat-card"
-          (click)="openTickets('', 'Open')"
-        >
+        <button type="button" class="stat-card"
+          (click)="openTickets('', 'Open')">
           <span>Open Tickets</span>
-          <strong class="blue">
-            {{ page.openTickets }}
-          </strong>
+          <strong class="blue">{{ page.openTickets }}</strong>
         </button>
 
       </div>
 
-
-      <!-- Navigation Tabs -->
-
+      <!-- NAVIGATION TABS -->
       <div class="tabs">
 
-        <button
+        <button type="button"
           [class.selected]="activeTab === 'overview'"
-          (click)="activeTab = 'overview'"
-        >
+          (click)="activeTab = 'overview'">
           Overview
         </button>
 
-        <button
+        <button type="button"
           [class.selected]="activeTab === 'users'"
-          (click)="activeTab = 'users'"
-        >
+          (click)="activeTab = 'users'">
           Users ({{ page.totalUsers }})
         </button>
 
-        <button
+        <button type="button"
           [class.selected]="activeTab === 'tickets'"
-          (click)="openTickets()"
-        >
+          (click)="openTickets()">
           Tickets ({{ page.totalTickets }})
         </button>
 
-        <button
+        <button type="button"
           [class.selected]="activeTab === 'workload'"
-          (click)="activeTab = 'workload'"
-        >
+          (click)="activeTab = 'workload'">
           Teams
         </button>
-        <button
-  [class.selected]="activeTab === 'kb'"
-  (click)="openKB(org.id)"
->
-  KB
-</button>
+
+        <button type="button"
+          [class.selected]="activeTab === 'kb'"
+          (click)="openKB(org.id)">
+          KB
+        </button>
 
       </div>
 
-
       <!-- OVERVIEW TAB -->
-
-      <div
-        class="overview-grid"
-        *ngIf="activeTab === 'overview'"
-      >
+      <div class="overview-grid" *ngIf="activeTab === 'overview'">
 
         <div class="section-card">
-
           <h2>Ticket Status Overview</h2>
 
-          <div
-            class="status-row"
-            *ngFor="let item of page.ticketStatuses | keyvalue"
-          >
-
+          <div class="status-row"
+            *ngFor="let item of page.ticketStatuses | keyvalue">
             <span>{{ item.key }}</span>
-
             <strong>{{ item.value }}</strong>
-
           </div>
 
-          <p
-            class="empty-message"
-            *ngIf="!page.totalTickets"
-          >
+          <p class="empty-message" *ngIf="!page.totalTickets">
             No tickets found.
           </p>
-
         </div>
 
         <div class="section-card">
-
           <h2>Organization Information</h2>
 
           <div class="status-row">
@@ -213,40 +158,27 @@
 
           <div class="status-row">
             <span>Team Members</span>
-            <strong>
-              {{ getTeamMembers(page.users).length }}
-            </strong>
+            <strong>{{ getTeamMembers(page.users).length }}</strong>
           </div>
-
         </div>
 
       </div>
 
-
       <!-- USERS TAB -->
-
-      <div
-        class="section-card"
-        *ngIf="activeTab === 'users'"
-      >
+      <div class="section-card" *ngIf="activeTab === 'users'">
 
         <div class="section-header">
-
           <h2>Organization Users</h2>
 
           <input
             class="search-input"
             type="text"
             placeholder="Search users..."
-            [(ngModel)]="userSearch"
-          />
-
+            [(ngModel)]="userSearch">
         </div>
 
         <div class="table-wrapper">
-
           <table>
-
             <thead>
               <tr>
                 <th>User</th>
@@ -260,34 +192,26 @@
             </thead>
 
             <tbody>
-
               <tr *ngFor="let user of filterUsers(page.users)">
 
                 <td>
-
                   <div class="user-info">
-
                     <div class="user-avatar">
                       {{ user.username.charAt(0).toUpperCase() }}
                     </div>
 
                     <div>
-
-                      <button
+                      <button type="button"
                         class="text-link"
-                        (click)="viewUser(user)"
-                      >
+                        (click)="viewUser(user)">
                         {{ user.username }}
                       </button>
 
                       <small>
                         {{ user.first_name }} {{ user.last_name }}
                       </small>
-
                     </div>
-
                   </div>
-
                 </td>
 
                 <td>{{ user.email || '—' }}</td>
@@ -299,51 +223,36 @@
                 </td>
 
                 <td>
-                  <span
-                    class="badge"
-                    [class.inactive]="!user.is_active"
-                  >
+                  <span class="badge" [class.inactive]="!user.is_active">
                     {{ user.is_active ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
 
                 <td>{{ user.raisedTickets.length }}</td>
-
                 <td>{{ user.assignedTickets.length }}</td>
 
                 <td>
-                  <button
+                  <button type="button"
                     class="view-btn"
-                    (click)="viewUser(user)"
-                  >
+                    (click)="viewUser(user)">
                     View Details
                   </button>
                 </td>
 
               </tr>
-
             </tbody>
-
           </table>
-
         </div>
 
-        <p
-          class="empty-message"
-          *ngIf="!filterUsers(page.users).length"
-        >
+        <p class="empty-message"
+          *ngIf="!filterUsers(page.users).length">
           No users found.
         </p>
 
       </div>
 
-
       <!-- TICKETS TAB -->
-
-      <div
-        class="section-card"
-        *ngIf="activeTab === 'tickets'"
-      >
+      <div class="section-card" *ngIf="activeTab === 'tickets'">
 
         <h2>Organization Tickets</h2>
 
@@ -353,20 +262,14 @@
             class="search-input"
             type="text"
             placeholder="Search tickets..."
-            [(ngModel)]="ticketSearch"
-          />
+            [(ngModel)]="ticketSearch">
 
           <select [(ngModel)]="statusFilter">
-
             <option value="">All Statuses</option>
-
-            <option
-              *ngFor="let item of page.ticketStatuses | keyvalue"
-              [value]="item.key"
-            >
+            <option *ngFor="let item of page.ticketStatuses | keyvalue"
+              [value]="item.key">
               {{ item.key }}
             </option>
-
           </select>
 
           <select [(ngModel)]="priorityFilter">
@@ -386,9 +289,7 @@
         </div>
 
         <div class="table-wrapper">
-
           <table>
-
             <thead>
               <tr>
                 <th>Ticket ID</th>
@@ -402,26 +303,13 @@
             </thead>
 
             <tbody>
-
-              <tr
-                *ngFor="
-                  let ticket of
-                  filterTickets(page.tickets, page.usernames)
-                "
-              >
+              <tr *ngFor="let ticket of filterTickets(page.tickets, page.usernames)">
 
                 <td>
-
-                  <a
-                    class="ticket-link"
-                    [routerLink]="[
-                      '/super-admin/tickets',
-                      ticket.id
-                    ]"
-                  >
+                  <a class="ticket-link"
+                    [routerLink]="['/super-admin/tickets', ticket.id]">
                     {{ ticket.ticket_id }}
                   </a>
-
                 </td>
 
                 <td>{{ ticket.ticket_name }}</td>
@@ -433,17 +321,14 @@
                 <td>
                   {{ ticket.assigned_to === null
                     ? 'Unassigned'
-                    : getUsername(ticket.assigned_to, page.usernames)
-                  }}
+                    : getUsername(ticket.assigned_to, page.usernames) }}
                 </td>
 
                 <td>{{ ticket.team || '—' }}</td>
 
                 <td>
-                  <span
-                    class="priority-badge"
-                    [ngClass]="ticket.priority.toLowerCase()"
-                  >
+                  <span class="priority-badge"
+                    [ngClass]="ticket.priority.toLowerCase()">
                     {{ ticket.priority }}
                   </span>
                 </td>
@@ -455,333 +340,496 @@
                 </td>
 
               </tr>
-
             </tbody>
-
           </table>
-
         </div>
 
-        <p
-          class="empty-message"
-          *ngIf="!filterTickets(page.tickets, page.usernames).length"
-        >
+        <p class="empty-message"
+          *ngIf="!filterTickets(page.tickets, page.usernames).length">
           No tickets found.
         </p>
 
       </div>
 
+      <!-- TEAM WORKLOAD TAB -->
+      <div class="section-card team-workload-section"
+        *ngIf="activeTab === 'workload'">
 
-<!-- TEAM WORKLOAD TAB -->
-
-<div
-  class="section-card team-workload-section"
-  *ngIf="activeTab === 'workload'"
->
-  <div class="section-header">
-    <div>
-      <h2>Team Workload Overview</h2>
-      <p>Team-wise members and ticket distribution</p>
-    </div>
-
-    <span class="role-badge">
-      {{ page.teams.length }} Teams
-    </span>
-  </div>
-
-  <!-- Team Cards -->
-
-  <div class="team-list">
-
-    <details
-      class="team-card"
-      *ngFor="let team of page.teams"
-    >
-
-      <!-- Team Header -->
-
-      <summary class="team-card-header">
-
-        <div class="team-heading">
-          <div class="team-icon">
-            {{ team.team_name.charAt(0).toUpperCase() }}
-          </div>
-
+        <div class="section-header">
           <div>
-            <h3>{{ team.team_name }}</h3>
-            <p>{{ team.description || 'No description available' }}</p>
+            <h2>Team Workload Overview</h2>
+            <p>Team-wise members and ticket distribution</p>
           </div>
+
+          <span class="role-badge">
+            {{ page.teams.length }} Teams
+          </span>
         </div>
 
-        <div class="team-summary">
+        <div class="team-list">
 
-          <span>
-            Members:
-            <strong>{{ team.team_member_details.length }}</strong>
-          </span>
+          <details class="team-card"
+            *ngFor="let team of page.teams">
 
-          <span>
-            Assigned:
-            <strong>
-              {{ getTeamAssignedCount(team, page.tickets) }}
-            </strong>
-          </span>
+            <summary class="team-card-header">
 
-          <span class="orange">
-            Pending:
-            <strong>
-              {{ getTeamPendingCount(team, page.tickets) }}
-            </strong>
-          </span>
+              <div class="team-heading">
 
-          <span class="green">
-            Resolved:
-            <strong>
-              {{ getTeamResolvedCount(team, page.tickets) }}
-            </strong>
-          </span>
+                <div class="team-icon">
+                  {{ team.team_name.charAt(0).toUpperCase() }}
+                </div>
 
-        </div>
+                <div>
+                  <h3>{{ team.team_name }}</h3>
+                  <p>{{ team.description || 'No description available' }}</p>
+                </div>
 
-      </summary>
-
-      <!-- Expanded Team Details -->
-
-      <div class="team-card-body">
-
-        <h4>Team Members</h4>
-
-        <div
-          class="team-member-list"
-          *ngIf="team.team_member_details.length"
-        >
-
-          <div
-            class="team-member-row"
-            *ngFor="let member of team.team_member_details"
-          >
-
-            <div class="team-member-info">
-
-              <div class="user-avatar">
-                {{ member.username.charAt(0).toUpperCase() }}
               </div>
 
-              <div>
-                <strong>{{ member.username }}</strong>
+              <div class="team-summary">
 
-                <small>
-                  {{ member.first_name }} {{ member.last_name }}
-                </small>
+                <span>
+                  Members:
+                  <strong>{{ team.team_member_details.length }}</strong>
+                </span>
 
-                <small>{{ member.email }}</small>
+                <span>
+                  Assigned:
+                  <strong>
+                    {{ getTeamAssignedCount(team, page.tickets) }}
+                  </strong>
+                </span>
+
+                <span class="orange">
+                  Pending:
+                  <strong>
+                    {{ getTeamPendingCount(team, page.tickets) }}
+                  </strong>
+                </span>
+
+                <span class="green">
+                  Resolved:
+                  <strong>
+                    {{ getTeamResolvedCount(team, page.tickets) }}
+                  </strong>
+                </span>
+
               </div>
+
+            </summary>
+
+            <!-- EXPANDED TEAM DETAILS -->
+            <div class="team-card-body">
+
+              <h4>Team Members</h4>
+
+              <div class="team-member-list"
+                *ngIf="team.team_member_details.length">
+
+                <div class="team-member-row"
+                  *ngFor="let member of team.team_member_details">
+
+                  <div class="team-member-info">
+
+                    <div class="user-avatar">
+                      {{ member.username.charAt(0).toUpperCase() }}
+                    </div>
+
+                    <div>
+                      <strong>{{ member.username }}</strong>
+
+                      <small>
+                        {{ member.first_name }} {{ member.last_name }}
+                      </small>
+
+                      <small>{{ member.email }}</small>
+                    </div>
+
+                  </div>
+
+                  <div class="member-ticket-stats">
+
+                    <span>
+                      Assigned:
+                      <strong>
+                        {{ getMemberTeamTickets(member.id, team, page.tickets).length }}
+                        </strong>
+                    </span>
+
+                    <span class="orange">
+                      Pending:
+                      <strong>
+                       {{ getMemberPendingCount(member.id, team, page.tickets) }}
+                      </strong>
+                    </span>
+
+                    <span class="green">
+                      Resolved:
+                      <strong>
+                        {{ getMemberResolvedCount(member.id, team, page.tickets) }}
+                      </strong>
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <p class="empty-message"
+                *ngIf="!team.team_member_details.length">
+                No team members assigned to this team.
+              </p>
 
             </div>
 
-            <div class="member-ticket-stats">
-
-              <span>
-                Assigned:
-                <strong>
-                  {{ getMemberTeamTickets(member.id, team, page.tickets).length }}
-                </strong>
-              </span>
-
-              <span class="orange">
-                Pending:
-                <strong>
-                  {{
-                    getMemberTeamTickets(member.id, team, page.tickets)
-                    .filter(ticket =>
-                      !['Resolved', 'Closed', 'Invalid'].includes(ticket.status)
-                    ).length
-                  }}
-                </strong>
-              </span>
-
-              <span class="green">
-                Resolved:
-                <strong>
-                  {{
-                    getMemberTeamTickets(member.id, team, page.tickets)
-                    .filter(ticket =>
-                      ['Resolved', 'Closed'].includes(ticket.status)
-                    ).length
-                  }}
-                </strong>
-              </span>
-
-            </div>
-
-          </div>
+          </details>
 
         </div>
 
-        <p
-          class="empty-message"
-          *ngIf="!team.team_member_details.length"
-        >
-          No team members assigned to this team.
+        <p class="empty-message" *ngIf="!page.teams.length">
+          No teams found for this organization.
         </p>
 
       </div>
 
-    </details>
+      <!-- KNOWLEDGE BASE TAB -->
+      <div class="section-card kb-section" *ngIf="activeTab === 'kb'">
 
-  </div>
+        <div class="section-header">
+          <div>
+            <h2>Knowledge Base Articles</h2>
+            <p>Articles belonging to this organization</p>
+          </div>
 
-  <p
-    class="empty-message"
-    *ngIf="!page.teams.length"
-  >
-    No teams found for this organization.
-  </p>
+          <span class="role-badge">
+            Total Articles: {{ kbArticles.length }}
+          </span>
+        </div>
 
-</div>
+        <div *ngIf="kbLoading" class="message">
+          Loading Knowledge Base articles...
+        </div>
 
+        <div *ngIf="kbError" class="error">
+          {{ kbError }}
+        </div>
 
-<!-- KNOWLEDGE BASE TAB -->
-<div class="section-card kb-section" *ngIf="activeTab === 'kb'">
+        <div *ngIf="!kbLoading && !kbError">
 
-  <div class="section-header">
-    <div>
-      <h2>Knowledge Base Articles</h2>
-      <p>Articles belonging to this organization</p>
-    </div>
-    <span class="role-badge">
-      Total Articles: {{ kbArticles.length }}
-    </span>
-  </div>
+          <!-- ARTICLE SUMMARY -->
+          <div class="kb-stats-grid">
 
-  <div *ngIf="kbLoading" class="message">
-    Loading Knowledge Base articles...
-  </div>
+            <div class="kb-stat-card">
+              <strong>{{ kbArticles.length }}</strong>
+              <span>Total Articles</span>
+            </div>
 
-  <div *ngIf="kbError" class="error">
-    {{ kbError }}
-  </div>
+            <div class="kb-stat-card published">
+              <strong>{{ getKBCount('published') }}</strong>
+              <span>Published</span>
+            </div>
 
-  <ng-container *ngIf="!kbLoading && !kbError">
+            <div class="kb-stat-card draft">
+              <strong>{{ getKBCount('draft') }}</strong>
+              <span>Draft</span>
+            </div>
 
-    <!-- Article Summary Cards -->
-    <div class="kb-stats-grid">
-      <div class="kb-stat-card">
-        <strong>{{ kbArticles.length }}</strong>
-        <span>Total Articles</span>
+            <div class="kb-stat-card archived">
+              <strong>{{ getKBCount('archived') }}</strong>
+              <span>Archived</span>
+            </div>
+
+          </div>
+
+          <!-- KB FILTERS -->
+          <div class="kb-filters">
+
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Search articles by title or summary..."
+              [(ngModel)]="kbSearch">
+
+            <select [(ngModel)]="kbCategoryFilter">
+              <option value="">All Categories</option>
+              <option *ngFor="let category of kbCategories"
+                [value]="category">
+                {{ category }}
+              </option>
+            </select>
+
+            <select [(ngModel)]="kbStatusFilter">
+              <option value="">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
+            </select>
+
+            <button type="button"
+              class="kb-clear-btn"
+              (click)="clearKBFilters()">
+              Clear
+            </button>
+
+          </div>
+
+          <!-- ARTICLE DETAILS -->
+          <div *ngIf="selectedKBArticle as article"
+            class="kb-detail-layout">
+
+            <div class="kb-detail-main">
+
+              <button type="button"
+                class="kb-back-btn"
+                (click)="closeKBArticle()">
+                ← Back to Articles
+              </button>
+
+              <div class="kb-detail-card">
+
+                <div class="kb-detail-heading">
+                  <div>
+
+                    <span class="kb-status"
+                      [ngClass]="article.status">
+                      {{ article.status }}
+                    </span>
+
+                    <h2>{{ displayedKBTitle }}</h2>
+
+                    <p>
+                      {{ displayedKBSummary || 'No summary available' }}
+                    </p>
+
+                  </div>
+                </div>
+
+                <div class="kb-meta-grid">
+
+                  <div>
+                    <small>Category</small>
+                    <strong>
+                      {{ selectedKBVersion?.category || article.category || '—' }}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Created</small>
+                    <strong>
+                      {{ article.created_at | date:'dd MMM yyyy' }}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Last Updated</small>
+                    <strong>
+                      {{ article.updated_at | date:'dd MMM yyyy' }}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Version</small>
+                    <strong>
+                      {{ selectedKBVersion
+                        ? 'Version ' + selectedKBVersion.version_number
+                        : 'Current Version' }}
+                    </strong>
+                  </div>
+
+                </div>
+
+                <!-- ARTICLE CONTENT -->
+                <div class="kb-content-section">
+
+                  <div class="kb-content-heading">
+                    <h3>Article Content</h3>
+
+                    <button type="button"
+                      *ngIf="selectedKBVersion"
+                      class="kb-current-btn"
+                      (click)="viewCurrentKBArticle()">
+                      View Current Version
+                    </button>
+                  </div>
+
+                  <div class="kb-article-content"
+                    *ngIf="!selectedKBVersion && article.rendered_content"
+                    [innerHTML]="article.rendered_content">
+                  </div>
+
+                  <div class="kb-article-content"
+                    *ngIf="selectedKBVersion || !article.rendered_content">
+                    {{ displayedKBContent }}
+                  </div>
+
+                  <div class="kb-tags" *ngIf="article.tags?.length">
+                    <strong>Tags:</strong>
+
+                    <span *ngFor="let tag of article.tags">
+                      {{ tag }}
+                    </span>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- VERSION HISTORY -->
+            <aside class="kb-version-panel">
+
+              <h3>Article Versions</h3>
+
+              <p class="version-description">
+                View previous versions of this article
+              </p>
+
+              <div *ngIf="kbVersionsLoading" class="message">
+                Loading versions...
+              </div>
+
+              <div *ngIf="kbVersionsError" class="error">
+                {{ kbVersionsError }}
+              </div>
+
+              <div class="version-list">
+
+                <div class="version-item"
+                  *ngFor="let version of kbVersions">
+
+                  <div class="version-number">
+                    V{{ version.version_number }}
+                  </div>
+
+                  <div class="version-information">
+
+                    <strong>
+                      Version {{ version.version_number }}
+                    </strong>
+
+                    <small>
+                      {{ version.created_at | date:'dd MMM yyyy, hh:mm a' }}
+                    </small>
+
+                    <small>
+                      Updated by: {{ version.changed_by }}
+                    </small>
+
+                    <div class="version-actions">
+
+                      <button type="button"
+                        class="version-view-btn"
+                        (click)="viewKBVersion(version)">
+                        View Content
+                      </button>
+
+                      <span *ngIf="selectedKBVersion?.id === version.id"
+                        class="version-selected">
+                        Viewing
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <p class="empty-message"
+                  *ngIf="!kbVersionsLoading && !kbVersions.length">
+                  No previous versions available.
+                </p>
+
+              </div>
+
+            </aside>
+
+          </div>
+
+          <!-- ARTICLE LIST -->
+          <div *ngIf="!selectedKBArticle">
+
+            <div class="table-wrapper">
+
+              <table class="kb-table">
+
+                <thead>
+                  <tr>
+                    <th>Article</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  <tr *ngFor="let article of filteredKBArticles">
+
+                    <td>
+                      <strong>{{ article.title }}</strong>
+                      <small>
+                        {{ article.summary || 'No summary available' }}
+                      </small>
+                    </td>
+
+                    <td>{{ article.category || '—' }}</td>
+
+                    <td>
+                      <span class="kb-status"
+                        [ngClass]="article.status">
+                        {{ article.status }}
+                      </span>
+                    </td>
+
+                    <td>
+                      {{ article.updated_at | date:'dd MMM yyyy' }}
+                    </td>
+
+                    <td>
+                      <button type="button"
+                        class="kb-view-btn"
+                        (click)="openKBArticle(article, org.id)">
+                        View Article →
+                      </button>
+                    </td>
+
+                  </tr>
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            <p class="empty-message"
+              *ngIf="!filteredKBArticles.length">
+              No Knowledge Base articles found.
+            </p>
+
+          </div>
+
+        </div>
+
       </div>
-
-      <div class="kb-stat-card published">
-        <strong>{{ getKBCount('published') }}</strong>
-        <span>Published</span>
-      </div>
-
-      <div class="kb-stat-card draft">
-        <strong>{{ getKBCount('draft') }}</strong>
-        <span>Draft</span>
-      </div>
-
-      <div class="kb-stat-card archived">
-        <strong>{{ getKBCount('archived') }}</strong>
-        <span>Archived</span>
-      </div>
-    </div>
-
-    <!-- Search and Filters -->
-    <div class="kb-filters">
-      <input
-        type="text"
-        class="search-input"
-        placeholder="Search articles by title or summary..."
-        [(ngModel)]="kbSearch"
-      />
-
-      <select [(ngModel)]="kbCategoryFilter">
-        <option value="">All Categories</option>
-        <option *ngFor="let category of kbCategories" [value]="category">
-          {{ category }}
-        </option>
-      </select>
-
-      <select [(ngModel)]="kbStatusFilter">
-        <option value="">All Status</option>
-        <option value="published">Published</option>
-        <option value="draft">Draft</option>
-        <option value="archived">Archived</option>
-      </select>
-
-      <button class="kb-clear-btn" (click)="clearKBFilters()">
-        Clear
-      </button>
-    </div>
-
-    <!-- Articles Table -->
-    <div class="table-wrapper">
-      <table class="kb-table">
-        <thead>
-          <tr>
-            <th>Article</th>
-            <th>Category</th>
-            <th>Status</th>
-            <th>Updated</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr *ngFor="let article of filteredKBArticles">
-            <td>
-              <strong>{{ article.title }}</strong>
-              <small>{{ article.summary || 'No summary available' }}</small>
-            </td>
-
-            <td>{{ article.category || '—' }}</td>
-
-            <td>
-              <span class="kb-status"
-                [ngClass]="article.status">
-                {{ article.status }}
-              </span>
-            </td>
-
-            <td>
-              {{ article.updated_at | date:'dd MMM yyyy' }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="empty-message"
-       *ngIf="!filteredKBArticles.length">
-      No Knowledge Base articles found.
-    </p>
-
-  </ng-container>
-</div>
-
-
 
       <!-- USER DETAILS POPUP -->
-
-      <div
-        class="modal-overlay"
+      <div class="modal-overlay"
         *ngIf="selectedUser as user"
-        (click)="closeUser()"
-      >
+        (click)="closeUser()">
 
-        <div
-          class="user-modal"
-          (click)="$event.stopPropagation()"
-        >
+        <div class="user-modal"
+          (click)="$event.stopPropagation()">
 
           <div class="modal-header">
 
             <h2>User Details</h2>
 
-            <button
+            <button type="button"
               class="close-btn"
-              (click)="closeUser()"
-            >
+              (click)="closeUser()">
               ×
             </button>
 
@@ -802,6 +850,7 @@
 
             </div>
 
+            <!-- USER INFORMATION -->
             <div class="user-details-grid">
 
               <div class="detail-item">
@@ -847,25 +896,16 @@
 
             </div>
 
-
-            <!-- Assigned Tickets -->
-
+            <!-- ASSIGNED TICKETS -->
             <h3>
               Assigned Tickets ({{ user.assignedTickets.length }})
             </h3>
 
-            <div
-              class="ticket-item"
-              *ngFor="let ticket of user.assignedTickets"
-            >
+            <div class="ticket-item"
+              *ngFor="let ticket of user.assignedTickets">
 
-              <a
-                class="ticket-link"
-                [routerLink]="[
-                  '/super-admin/tickets',
-                  ticket.id
-                ]"
-              >
+              <a class="ticket-link"
+                [routerLink]="['/super-admin/tickets', ticket.id]">
                 {{ ticket.ticket_id }}
               </a>
 
@@ -877,32 +917,21 @@
 
             </div>
 
-            <p
-              class="empty-message"
-              *ngIf="!user.assignedTickets.length"
-            >
+            <p class="empty-message"
+              *ngIf="!user.assignedTickets.length">
               No assigned tickets.
             </p>
 
-
-            <!-- Raised Tickets -->
-
+            <!-- RAISED TICKETS -->
             <h3>
               Raised Tickets ({{ user.raisedTickets.length }})
             </h3>
 
-            <div
-              class="ticket-item"
-              *ngFor="let ticket of user.raisedTickets"
-            >
+            <div class="ticket-item"
+              *ngFor="let ticket of user.raisedTickets">
 
-              <a
-                class="ticket-link"
-                [routerLink]="[
-                  '/super-admin/tickets',
-                  ticket.id
-                ]"
-              >
+              <a class="ticket-link"
+                [routerLink]="['/super-admin/tickets', ticket.id]">
                 {{ ticket.ticket_id }}
               </a>
 
@@ -914,10 +943,8 @@
 
             </div>
 
-            <p
-              class="empty-message"
-              *ngIf="!user.raisedTickets.length"
-            >
+            <p class="empty-message"
+              *ngIf="!user.raisedTickets.length">
               No raised tickets.
             </p>
 
@@ -927,8 +954,8 @@
 
       </div>
 
-    </ng-container>
+    </div>
 
-  </ng-container>
+  </div>
 
 </div>
